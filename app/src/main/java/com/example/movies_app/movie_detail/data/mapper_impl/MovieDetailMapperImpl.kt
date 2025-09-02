@@ -1,0 +1,87 @@
+package com.example.movies_app.movie_detail.data.mapper_impl
+
+import com.example.movies_app.Common.Data.ApiMapper
+import com.example.movies_app.movie_detail.data.models.MovieDetailDto // Keep this one
+import com.example.movies_app.movie_detail.data.models.CastDto
+import com.example.movies_app.movie_detail.data.models.Result // Corrected import for Review DTO
+import com.example.movies_app.movie_detail.domain.models.Cast
+import com.example.movies_app.movie_detail.domain.models.MovieDetail
+import com.example.movies_app.movie_detail.domain.models.Review
+// The other import for MovieDetailDto will be removed.
+import java.text.SimpleDateFormat
+import java.util.Locale
+// Removed unused: import kotlin.collections.map // map is a standard library function
+
+class MovieDetailMapperImpl: ApiMapper<MovieDetail, MovieDetailDto> {
+
+    override fun mapToDomain(apiDto: MovieDetailDto): MovieDetail {
+        return MovieDetail(
+            backdropPath = formatEmptyValue(apiDto.backdropPath),
+            genreIds = apiDto.genres?.mapNotNull { it?.id?.toString()?.let { idStr -> formatEmptyValue(idStr) } } ?: emptyList(),
+            id = apiDto.id ?: 0,
+            originalLanguage = formatEmptyValue(apiDto.originalLanguage, default = "language"),
+            originalTitle = formatEmptyValue(apiDto.originalTitle, default = "title"),
+            overview = formatEmptyValue(apiDto.overview, default = "overview"),
+            popularity = apiDto.popularity ?: 0.0,
+            posterPath = formatEmptyValue(apiDto.posterPath),
+            releaseDate = formatEmptyValue(apiDto.releaseDate, default = "date"),
+            title = formatEmptyValue(apiDto.title, default = "title"),
+            voteAverage = apiDto.voteAverage ?: 0.0,
+            voteCount = apiDto.voteCount ?: 0,
+            video = apiDto.video ?: false,
+            cast = formatCast(apiDto.credits?.cast),
+            language = apiDto.spokenLanguages?.mapNotNull { it?.englishName?.let { lang -> formatEmptyValue(lang) } } ?: emptyList(),
+            productionCountry = apiDto.productionCountries?.mapNotNull { it?.name?.let { country -> formatEmptyValue(country) } } ?: emptyList(),
+            reviews = apiDto.reviews?.results?.mapNotNull { reviewResult: Result? ->
+                reviewResult?.let {
+                    Review(
+                        author = formatEmptyValue(it.author),
+                        content = formatEmptyValue(it.content),
+                        createdAt = formatTimeStamp(time = it.createdAt ?: "0"),
+                        id = formatEmptyValue(it.id),
+                        rating = it.authorDetails?.rating ?: 0.0
+                    )
+                }
+            } ?: emptyList(),
+            runTime = convertMinutesToHours(minutes = apiDto.runtime ?: 0)
+        )
+    }
+
+    private fun formatTimeStamp(pattern: String = "dd.MM.yy", time: String): String {
+        val inputDateFormatter =
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+        val outputDateFormatter = SimpleDateFormat(pattern, Locale.getDefault())
+        val date = try {
+            inputDateFormatter.parse(time)
+        } catch (e: Exception) {
+            null
+        }
+        return date?.let { outputDateFormatter.format(it) } ?: time
+    }
+
+    private fun convertMinutesToHours(minutes: Int): String {
+        val hours = minutes / 60
+        val remainingMinutes = minutes % 60
+        return "${hours}h:${remainingMinutes}m"
+    }
+
+    private fun formatEmptyValue(value: String?, default: String = ""): String {
+        if (value.isNullOrEmpty()) return "Unknown $default"
+        return value
+    }
+
+    private fun formatCast(castListDto: List<CastDto?>?): List<Cast> {
+        return castListDto?.mapNotNull { castDto: CastDto? ->
+            castDto?.let {
+                val genderRole = if (it.gender == 2) "Actor" else "Actress"
+                Cast(
+                    id = it.id ?: 0,
+                    name = formatEmptyValue(it.name),
+                    genderRole = genderRole,
+                    character = formatEmptyValue(it.character),
+                    profilePath = it.profilePath
+                )
+            }
+        } ?: emptyList()
+    }
+}
