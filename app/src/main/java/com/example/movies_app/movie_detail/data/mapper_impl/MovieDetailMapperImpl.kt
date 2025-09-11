@@ -1,9 +1,10 @@
 package com.example.movies_app.movie_detail.data.mapper_impl
 
 import com.example.movies_app.Common.Data.ApiMapper
-import com.example.movies_app.movie_detail.data.models.MovieDetailDto // Keep this one
-import com.example.movies_app.movie_detail.data.models.CastDto
-import com.example.movies_app.movie_detail.data.models.Result // Corrected import for Review DTO
+
+import com.example.movies_app.movie_detail.data.remote.models.CastDto
+import com.example.movies_app.movie_detail.data.remote.models.MovieDetailDto
+import com.example.movies_app.movie_detail.data.remote.models.Result // Changed import
 import com.example.movies_app.movie_detail.domain.models.Cast
 import com.example.movies_app.movie_detail.domain.models.MovieDetail
 import com.example.movies_app.movie_detail.domain.models.Review
@@ -32,7 +33,7 @@ class MovieDetailMapperImpl: ApiMapper<MovieDetail, MovieDetailDto> {
             cast = formatCast(apiDto.credits?.cast),
             language = apiDto.spokenLanguages?.mapNotNull { it?.englishName?.let { lang -> formatEmptyValue(lang) } } ?: emptyList(),
             productionCountry = apiDto.productionCountries?.mapNotNull { it?.name?.let { country -> formatEmptyValue(country) } } ?: emptyList(),
-            reviews = apiDto.reviews?.results?.mapNotNull { reviewResult: Result? ->
+            reviews = apiDto.reviews?.results?.mapNotNull { reviewResult: Result? -> // Type is now com.example.movies_app.movie_detail.data.remote.models.Result
                 reviewResult?.let {
                     Review(
                         author = formatEmptyValue(it.author),

@@ -31,7 +31,7 @@ class MovieRepositoryImpl(
         emit(Response.Success(mappedMovies))
     }.catch { e ->
         Log.e("MovieRepositoryImpl", "Error in fetchMovies: ${e.message}", e)
-        emit(Response.Error(e.message ?: "An unknown error occurred"))
+        emit(Response.Error(e))
     }
 
     override fun fetchTrendingMovies(): Flow<Response<List<Movie>>> = flow {
@@ -45,6 +45,6 @@ class MovieRepositoryImpl(
         emit(Response.Success(mappedMovies))
     }.catch { e ->
         Log.e("MovieRepositoryImpl", "Error in fetchTrendingMovies: ${e.message}", e)
-        emit(Response.Error(e.message ?: "An unknown error occurred"))
+        emit(Response.Error(e))
     }
 }

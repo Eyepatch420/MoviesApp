@@ -15,6 +15,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.movies_app.ui.home.HomeScreen
 import com.example.movies_app.ui.home.HomeViewModel
+import com.example.movies_app.ui.navigation.MovieNavigationGraph
 import com.example.movies_app.ui.theme.Movies_AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -26,13 +27,25 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Movies_AppTheme {
-                val homeViewModel: HomeViewModel = hiltViewModel()
-                HomeScreen(homeViewModel = homeViewModel){
+                App()
                     
                 }
 
             }
         }
+    @Composable
+    fun App() {
+        val navController = rememberNavController()
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize()
+        ) { paddingValues ->
+            MovieNavigationGraph(
+                navController = navController,
+                modifier = Modifier.padding(paddingValues)
+            )
+        }
     }
+
 }
 
